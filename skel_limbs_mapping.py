@@ -126,6 +126,29 @@ limbsvicon = np.array([
     [36, 38], # RANK ↔ RTOE
 ])
 
+mediapipelimbs = np.array([
+    # Face & Head
+    (0, 1), (1, 2), (2, 3), (3, 7),     # Left eye/ear
+    (0, 4), (4, 5), (5, 6), (6, 8),     # Right eye/ear
+    (9, 10),                            # Mouth
+
+    # Upper Body (Torso & Arms)
+    (11, 12),                           # Shoulders
+    (11, 13), (13, 15),                 # Left arm
+    (15, 17), (15, 19), (15, 21),       # Left hand/fingers
+    (17, 19),                           # Left palm
+    (12, 14), (14, 16),                 # Right arm
+    (16, 18), (16, 20), (16, 22),       # Right hand/fingers
+    (18, 20),                           # Right palm
+
+    # Lower Body (Hips & Legs)
+    (11, 23), (12, 24), (23, 24),       # Hip-to-Shoulder & Pelvis
+    (23, 25), (25, 27),                 # Left leg
+    (24, 26), (26, 28),                 # Right leg
+    (27, 29), (29, 31), (27, 31),       # Left foot/heel
+    (28, 30), (30, 32), (28, 32)        # Right foot/heel
+])
+
 coco_names =  [
         "nose",      # 0
         "leye",      # 1
@@ -172,6 +195,42 @@ smpl_names =  [
         'leftHandIndex1',  # 22
         'rightHandIndex1', # 23
     ]
+
+media_names = [
+    'nose', 
+    'left_eye_4',
+    'left_eye',
+    'left_eye_1',
+    'right_eye_4',
+    'right_eye',
+    'right_eye_1',
+    'left_ear',
+    'right_ear',
+    'left_mouth_1',
+    'right_mouth_1',
+    'left_shoulder',
+    'right_shoulder',
+    'left_elbow',
+    'right_elbow',
+    'left_wrist',
+    'right_wrist',
+    'left_pinky_1',
+    'right_pinky_1',
+    'left_index_1',
+    'right_index_1',
+    'left_thumb_1',
+    'right_thumb_1',
+    'left_hip',
+    'right_hip',
+    'left_knee',
+    'right_knee',
+    'left_ankle',
+    'right_ankle',
+    'left_heel',
+    'right_heel',
+    'left_foot',
+    'right_foot',
+]
 
 limbs_smpl =  np.array(
         [

@@ -1,5 +1,6 @@
 # licensed files
 smplx/
+validation_plots/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
