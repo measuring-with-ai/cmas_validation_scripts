@@ -25,7 +25,7 @@ def turn_fullpose_into_parts(fullpose, surface_model_type):
         res['pose_hand'] = fullpose[:, 3:]
     return res
 
-@staticmethod
+# @staticmethod
 def load_as_amass_npz(stageii_pkl_data_or_fname: Union[dict, Union[str, Path]],
                         stageii_npz_fname: Union[str, Path] = None,
                         stagei_npz_fname: Union[str, Path] = None,
