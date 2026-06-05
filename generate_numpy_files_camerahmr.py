@@ -26,16 +26,48 @@ def wham_np(file_path):
     return numpy_output
 
 def posenet_np(file_path):
-    """Extracts 2D keypoints from PoseNet JSON."""
-    poses_dict = json.load(open(file_path, "r"))
+    """Extracts 2D keypoints from PoseNet JSON, handling empty/missing frames."""
+    with open(file_path, "r") as f:
+        poses_dict = json.load(f)
     
     np_frames = []
+    
+    # 1. Find the standard number of keypoints across the file (usually 17)
+    max_kpts = 0
     for frame in poses_dict:
-        post_frame = frame['pose']['keypoints']
-        # Extract x, y coordinates
-        parts = [list(x['position'].values()) for x in post_frame]
+        pose = frame.get('pose')
+        if pose and isinstance(pose, dict): 
+            kpts = pose.get('keypoints', [])
+            if len(kpts) > max_kpts:
+                max_kpts = len(kpts)
+                
+    # If the file had absolutely no detections in any frame, return empty array
+    if max_kpts == 0:
+        return np.array([])
+
+    # 2. Extract data and enforce uniform shape via padding
+    for frame in poses_dict:
+        try:
+            post_frame = frame['pose']['keypoints']
+            # Extract x, y coordinates
+            parts = [list(x['position'].values()) for x in post_frame]
+        except (KeyError, TypeError):
+            # Catch missing 'pose' or 'keypoints' keys in the JSON
+            parts = [] 
+        
+        # 3. Standardize the shape
+        if len(parts) < max_kpts:
+            # Pad missing keypoints with NaNs (so they don't skew your data later)
+            # You can change np.nan to 0.0 if your pipeline prefers zeros
+            padding = [[np.nan, np.nan]] * (max_kpts - len(parts))
+            parts.extend(padding)
+        elif len(parts) > max_kpts:
+            # Truncate if there are anomalous extra keypoints
+            parts = parts[:max_kpts]
+            
         np_frames.append(parts)
     
+    # Now it will safely convert to a numpy array without the inhomogeneous error
     np_out = np.array(np_frames)
     return np_out
 
@@ -335,7 +367,7 @@ def process_and_save_numpy(df, output_folder, smpl_model):
         
         for cam in ['cam1', 'cam2']:
             for model_prefix, conversion_func in model_configs.items():
-                if model_prefix == 'camerahmr':
+                if model_prefix == 'posenet':
                     col_name = f"{model_prefix}_{cam}"
                     file_path = row.get(col_name)
                     
@@ -422,7 +454,7 @@ if __name__ == "__main__":
     # VIT_DIR = os.path.join(args.basedir, "CMAS-VICON_Mosh_WHAM")
     
     # Keeping output directory as is (relative to where the script is run)
-    OUTPUT_NPY_DIR = r"C:\tmp_backup_hpe\numpy_outputs_camhmr"
+    OUTPUT_NPY_DIR = r"C:\tmp_backup_hpe\numpy_outputs_posenet"
 
     print("Scanning directories and building DataFrame...")
     # Execute the file finder
