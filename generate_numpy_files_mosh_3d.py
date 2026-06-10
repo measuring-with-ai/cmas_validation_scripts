@@ -97,6 +97,10 @@ def mosh_np(mosh_path, support_data_dir, model_cache):
     
     return mosh_selection
 
+# TODO MV: this is not correct, wham keypoints should be generated with from the mesh regressor:
+    # J_regressor_wham = torch.from_numpy(np.load(JOINTS_REGRESSOR_WHAM))
+    # wham_selection = vertices2joints(J_regressor_wham, torch.from_numpy(wham_output[0]['verts']))
+
 def wham_np(file_path):
     """Extracts 3D keypoints from WHAM output."""
     model = joblib.load(file_path)
