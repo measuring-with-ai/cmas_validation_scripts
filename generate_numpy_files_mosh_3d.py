@@ -7,6 +7,11 @@ import numpy as np
 import pandas as pd
 import torch
 import smplx
+from smplx.lbs import vertices2joints
+from pathlib import Path
+
+root = Path(r'C:\Users\Maarten\Nextcloud')
+JOINTS_REGRESSOR_WHAM = root / "Measuring with AI (Projectfolder)" / "intern" / "CMAS_VICON_Validation" / "smplx" / "J_regressor_wham.npy"
 
 from load_as_amass_npz import load_as_amass_npz
 # ==========================================
@@ -105,7 +110,9 @@ def wham_np(file_path):
     """Extracts 3D keypoints from WHAM output."""
     model = joblib.load(file_path)
     # Assuming output structure has 'kp3d' 
-    numpy_output = model[0]["kp3d"][:, :17][:]
+    J_regressor_wham = torch.from_numpy(np.load(JOINTS_REGRESSOR_WHAM))
+    wham_selection = vertices2joints(J_regressor_wham, torch.from_numpy(model[0]['verts']))
+    numpy_output = wham_selection[:, :17, :]
     return numpy_output
 
 def posenet_np(file_path):
@@ -441,11 +448,11 @@ def process_and_save_numpy(df, output_folder, smpl_model):
     # Mapping model prefixes to their respective parsing functions
     model_configs = {
         'WHAM': wham_np,
-        'camerahmr': lambda path: camera_np(path, smpl_model, selected_person=0),
-        'mediapipe': mediapipe_np,
-        'posenet': posenet_np,
-        'alphapose': lambda path: alpha_np(path, selected_person=0),
-        'vitpose': vitpose_np
+        # 'camerahmr': lambda path: camera_np(path, smpl_model, selected_person=0),
+        # 'mediapipe': mediapipe_np,
+        # 'posenet': posenet_np,
+        # 'alphapose': lambda path: alpha_np(path, selected_person=0),
+        # 'vitpose': vitpose_np
     }
     
     for idx, row in df.iterrows():
@@ -490,7 +497,7 @@ if __name__ == "__main__":
     ALPHA_DIR = r"C:\Users\Maarten\Nextcloud\Measuring with AI (Projectfolder)\intern\vicon_alphapose"
     MEDIA_DIR = r"C:\Users\Maarten\Nextcloud\Measuring with AI (Projectfolder)\intern\vicon_mediapipe"
     VIT_DIR = r"C:\Users\Maarten\Nextcloud\Measuring with AI (Projectfolder)\intern\CMAS-VICON_Mosh_WHAM"
-    OUTPUT_NPY_DIR = r"C:\tmp_backup_hpe\numpy_outputs_mosh3d"
+    OUTPUT_NPY_DIR = r"C:\tmp_backup_hpe\numpy_outputs_wham3d"
 
     print("Scanning directories and building DataFrame...")
     # Execute the file finder
@@ -502,8 +509,8 @@ if __name__ == "__main__":
     print(f"Found {len(df_results)} records. Starting conversion to numpy...")
     
     print("Starting conversion to numpy for MOSH files...")
-    process_and_save_mosh(df_results, OUTPUT_NPY_DIR, SUPPORT_DATA_DIR)
-    
+    # process_and_save_mosh(df_results, OUTPUT_NPY_DIR, SUPPORT_DATA_DIR)
+    process_and_save_numpy(df_results, OUTPUT_NPY_DIR, smpl_model='')
     print("Processing complete.")
 
     # Run the batch conversion
