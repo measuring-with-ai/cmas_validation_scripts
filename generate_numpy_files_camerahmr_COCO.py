@@ -181,7 +181,7 @@ def camera_np(file_path, model, J_regressor_wham=None, selected_person=0):
         else:
             # Fallback to default SMPL joints if no regressor is provided
             all_joints_2 = output.joints.unflatten(0, storage['betas'].shape[:-1])
-
+            print("Fallback to default SMPL joints if no regressor is provided")
         # Add the CameraHMR translation parameters
         j = all_joints_2.detach().cpu().numpy() + storage['transl'].unsqueeze(2).detach().cpu().numpy()
         return j
@@ -383,7 +383,7 @@ def process_and_save_numpy(df, output_folder, smpl_model, J_regressor_wham=None)
     # Mapping model prefixes to their respective parsing functions
     model_configs = {
         'WHAM': wham_np,
-        'camerahmr': lambda path: camera_np(path, smpl_model, selected_person=0),
+        'camerahmr': lambda path: camera_np(path, smpl_model, J_regressor_wham=J_regressor_wham, selected_person=0),
         'mediapipe': mediapipe_np,
         'posenet': posenet_np,
         'alphapose': lambda path: alpha_np(path, selected_person=0),

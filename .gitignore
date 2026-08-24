@@ -9,6 +9,7 @@ cam_model_cleaned.ckpt
 __pycache__/
 *.py[codz]
 *$py.class
+.vscode
 
 # C extensions
 *.so
