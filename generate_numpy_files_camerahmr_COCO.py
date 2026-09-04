@@ -169,20 +169,29 @@ def camera_np(file_path, model, J_regressor_wham=None, selected_person=0):
         )
         
         if J_regressor is not None:
-            # Regress joints from vertices to match WHAM/COCO skeleton
+            # 1. Get standard SMPL joints first, this is to correct apperant offset in 2d projection
+            # however, the fix does not seem to work....
+            smpl_joints = output.joints
+            
+            # 2. Get your custom WHAM joints
             J_reg_dev = J_regressor.to(model_dev)
-            vertices = output.vertices
+            regressed_joints = torch.matmul(J_reg_dev.unsqueeze(0), output.vertices)
+            wham_joints = regressed_joints[:, :17, :]
             
-            # Using torch.matmul to project vertices to joints: (1, Num_Joints, 6890) @ (B, 6890, 3) = (B, Num_Joints, 3)
-            regressed_joints = torch.matmul(J_reg_dev.unsqueeze(0), vertices)
+            # 3. Calculate the difference between the two root joints (usually index 0)
+            # This finds the physical offset introduced by the new regressor
+            # smpl_pelvis = smpl_joints[:, 0:1, :]
+            # wham_pelvis = wham_joints[:, 0:1, :]
+            # root_offset = smpl_pelvis - wham_pelvis #does not seem to work
             
-            # Select the first 17 joints for the standard WHAM/COCO output
-            all_joints_2 = regressed_joints[:, :17, :].unflatten(0, storage['betas'].shape[:-1])
+            # 4. Shift the WHAM joints so their root matches the SMPL root, then unflatten
+            # wham_joints_aligned = wham_joints + root_offset
+            wham_joints_aligned = wham_joints 
+            all_joints_2 = wham_joints_aligned.unflatten(0, storage['betas'].shape[:-1])
         else:
-            # Fallback to default SMPL joints if no regressor is provided
             all_joints_2 = output.joints.unflatten(0, storage['betas'].shape[:-1])
-            print("Fallback to default SMPL joints if no regressor is provided")
-        # Add the CameraHMR translation parameters
+
+        # Now it is safe to add the CameraHMR translation
         j = all_joints_2.detach().cpu().numpy() + storage['transl'].unsqueeze(2).detach().cpu().numpy()
         return j
 
@@ -406,7 +415,7 @@ def process_and_save_numpy(df, output_folder, smpl_model, J_regressor_wham=None)
                             
                             if np_array is not None:
                                 # Construct safe output filename e.g., 'video1_WHAM_cam1.npy'
-                                out_filename = f"{base_video_name}_{model_prefix}_{cam}.npy"
+                                out_filename = f"{base_video_name}_{model_prefix}3d_{cam}.npy"
                                 out_path = os.path.join(output_folder, out_filename)
                                 
                                 np.save(out_path, np_array)
@@ -492,7 +501,7 @@ if __name__ == "__main__":
     # VIT_DIR = os.path.join(args.basedir, "CMAS-VICON_Mosh_WHAM")
     
     # Keeping output directory as is (relative to where the script is run)
-    OUTPUT_NPY_DIR = r"C:\tmp_backup_hpe\numpy_outputs_posenet_camhmr_coco"
+    OUTPUT_NPY_DIR = r"C:\tmp_backup_hpe\numpy_outputs_camhmr3d_coco_pelivs_correction"
 
     print("Scanning directories and building DataFrame...")
     # Execute the file finder
