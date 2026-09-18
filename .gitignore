@@ -4,6 +4,7 @@ dechunk/
 output_validation_mesh_camhmr_v2/
 validation_plots/
 output_intrinsics/
+output_intrinsics_fixed/
 cam_model_cleaned.ckpt
 # Byte-compiled / optimized / DLL files
 __pycache__/
