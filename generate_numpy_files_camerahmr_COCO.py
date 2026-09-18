@@ -501,7 +501,7 @@ if __name__ == "__main__":
     # VIT_DIR = os.path.join(args.basedir, "CMAS-VICON_Mosh_WHAM")
     
     # Keeping output directory as is (relative to where the script is run)
-    OUTPUT_NPY_DIR = r"C:\tmp_backup_hpe\numpy_outputs_camhmr3d_coco_pelivs_correction"
+    OUTPUT_NPY_DIR = r"C:\tmp_backup_hpe\numpy_outputs_camhmr3d_coco"
 
     print("Scanning directories and building DataFrame...")
     # Execute the file finder
